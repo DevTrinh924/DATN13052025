@@ -199,7 +199,7 @@ const Giohang = () => {
       const result = await applyPromotion(promoCode, subtotal);
       if (result.success) {
         setDiscount(result.discountAmount);
-        setPromoName(result.promotionName);
+        setPromoName(result.promotionName || ""); 
         Swal.fire({
           title: "Thành công",
           text: `Áp dụng mã giảm giá "${result.promotionName}" thành công`,

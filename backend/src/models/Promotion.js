@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class Promotion {
+  // Lấy tất cả khuyến mãi
   static async getAll(filters = {}) {
     let query = `SELECT * FROM khuyenmai`;
     const params = [];
@@ -41,20 +42,21 @@ class Promotion {
     const [rows] = await db.query(query, params);
     return rows;
   }
-
-static async getById(id) {
-  const [rows] = await db.query(
-    'SELECT * FROM khuyenmai WHERE MaKhuyenMai = ?',
-    [id]
-  );
-  return rows[0];
-}
-static async create(promotionData) {
-  const {   
-    TenKhuyenMai, 
-    MoTa, 
-    hinh_TM, 
-    PhanTramGiam, 
+  // Lấy khuyến mãi theo ID
+  static async getById(id) {
+    const [rows] = await db.query(
+      'SELECT * FROM khuyenmai WHERE MaKhuyenMai = ?',
+      [id]
+    );
+    return rows[0];
+  }
+  // Tạo mới khuyến mãi
+  static async create(promotionData) {
+    const {   
+      TenKhuyenMai, 
+      MoTa, 
+      hinh_TM, 
+      PhanTramGiam, 
     MaVoucher,
     NgayBatDau, 
     NgayKetThuc, 
@@ -81,6 +83,7 @@ static async create(promotionData) {
   
   return this.getById(result.insertId);
 }
+  // Cập nhật khuyến mãi
   static async update(id, promotionData) {
     const { 
       TenKhuyenMai, 
@@ -110,7 +113,7 @@ static async create(promotionData) {
     );
     return this.getById(id);
   }
-
+  // Xóa khuyến mãi
   static async delete(id) {
     // Xóa các quan hệ trước
     await db.query(`DELETE FROM danhmuc_khuyenmai WHERE MaKhuyenMai = ?`, [id]);
@@ -120,6 +123,7 @@ static async create(promotionData) {
     await db.query(`DELETE FROM khuyenmai WHERE MaKhuyenMai = ?`, [id]);
     return true;
   }
+  // Lấy khuyến mãi theo mã voucher
   static async getByCode(code) {
   const [rows] = await db.query(
     'SELECT * FROM khuyenmai WHERE MaVoucher = ?',

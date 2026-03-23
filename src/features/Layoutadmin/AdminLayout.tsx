@@ -4,8 +4,9 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 
 const AdminLayout = () => {
+  // State để quản lý trạng thái mở/đóng sidebar
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  
+  // Hàm để toggle sidebar
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };

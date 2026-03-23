@@ -345,11 +345,11 @@ const Client = () => {
         <div className="add-form">
           <div className="product-actions">
             <div className="filter-section">
-              <h2 className="title">CẬP NHẬT TÀI KHOẢN</h2>
+              <h2 className="title">CẬP NHẬT VAI TRÒ KHÁCH HÀNG</h2>
               <div className="breadcrumb">
                 <span className="breadcrumb-bold">Quản lý khách hàng</span>
                 <span className="breadcrumb-separator">›</span>
-                <span className="breadcrumb-current">Cập nhật Tài khoản</span>
+                <span className="breadcrumb-current">Cập nhật Vai trò</span>
               </div>
             </div>
             <div className="btn-sectiontk">
@@ -374,44 +374,6 @@ const Client = () => {
               <div className="row">
                 <div className="col">
                   <div className="form-group">
-                    <label htmlFor="clientName" className="labelName">Họ tên:</label>
-                    <input
-                      type="text"
-                      id="clientName"
-                      name="HoTen"
-                      className="form-control"
-                      value={formData.HoTen}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="clientEmail" className="labelName">Email:</label>
-                    <input
-                      type="email"
-                      id="clientEmail"
-                      name="Email"
-                      className="form-control"
-                      value={formData.Email}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="clientPhone" className="labelName">Số điện thoại:</label>
-                    <input
-                      type="text"
-                      id="clientPhone"
-                      name="SoDienThoai"
-                      className="form-control"
-                      value={formData.SoDienThoai}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  <div className="form-group">
                     <label htmlFor="clientRole" className="labelName">Vai trò:</label>
                     <select
                       id="clientRole"
@@ -425,64 +387,6 @@ const Client = () => {
                     </select>
                   </div>
                 </div>
-                
-                <div className="col">
-                  <div className="form-group">
-                    <label className="labelName">Ảnh đại diện</label>
-                    {avatarPreview ? (
-                      <div className="avatar-preview">
-                        <img
-                          src={avatarPreview}
-                          alt="Preview"
-                          className="preview-avatar"
-                          onLoad={() => {
-                            if (avatarPreview.startsWith('blob:')) {
-                              URL.revokeObjectURL(avatarPreview);
-                            }
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-danger button-btn"
-                          onClick={removeAvatar}
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0"/>
-                          </svg>
-                          Xóa ảnh
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="avatar-upload">
-                        <label htmlFor="clientAvatar" className="avatar-upload-label">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
-                            <path fillRule="evenodd" d="M8 0a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 4.095 0 5.555 0 7.318 0 9.366 1.708 11 3.781 11H7.5V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11h4.188C14.502 11 16 9.57 16 7.773c0-1.636-1.242-2.969-2.834-3.194C12.923 1.999 10.69 0 8 0m-.5 14.5V11h1v3.5a.5.5 0 0 1-1 0"/>
-                          </svg>
-                          <p>Nhấn để tải lên ảnh đại diện</p>
-                          <input
-                            type="file"
-                            id="clientAvatar"
-                            accept="image/*"
-                            style={{ display: "none" }}
-                            onChange={handleAvatarChange}
-                          />
-                        </label>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="form-group">
-                <label htmlFor="clientAddress" className="labelName">Địa chỉ:</label>
-                <textarea
-                  id="clientAddress"
-                  name="DiaChi"
-                  className="form-control"
-                  rows={4}
-                  value={formData.DiaChi}
-                  onChange={handleInputChange}
-                />
               </div>
               
               <div className="form-footer">
@@ -497,7 +401,7 @@ const Client = () => {
                   Hủy bỏ
                 </button>
                 <button type="submit" className="btnsp btnsp-primary">
-                  Cập nhật khách hàng
+                  Cập nhật vai trò
                 </button>
               </div>
             </form>

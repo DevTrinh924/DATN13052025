@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class Order {
+  // Lấy tất cả đơn hàng
   static async getAll() {
     const [rows] = await db.query(`
       SELECT 
@@ -14,7 +15,7 @@ class Order {
     `);
     return rows;
   }
-
+  // Lấy đơn hàng theo ID
   static async getById(id) {
     const [rows] = await db.query(`
       SELECT 
@@ -28,7 +29,7 @@ class Order {
     `, [id]);
     return rows[0];
   }
-
+  // Tạo mới đơn hàng
   static async getOrderDetails(orderId) {
     try {
       const [rows] = await db.query(`
@@ -46,7 +47,7 @@ class Order {
       throw error;
     }
   }
-
+ // Cập nhật trạng thái đơn hàng
   static async updateStatus(id, newStatus) {
     await db.query(
       'UPDATE donhang SET TrangThai = ? WHERE MaDonHang = ?', 
@@ -54,7 +55,7 @@ class Order {
     );
     return true;
   }
-
+  // Cập nhật thông tin đơn hàng
   static async searchOrders({ status, fromDate, toDate, paymentStatus, customerName }) {
     let query = `
       SELECT 
@@ -97,7 +98,7 @@ class Order {
     const [rows] = await db.query(query, params);
     return rows;
   }
-
+  // Thêm đơn hàng
   static async deleteOrder(id) {
     const conn = await db.getConnection();
     try {
@@ -116,7 +117,7 @@ class Order {
       conn.release();
     }
   }
-
+  // Tạo mới đơn hàng
   static async create({ customerId, items, paymentMethod, shippingAddress, totalAmount, TenNguoiNhan, SoDienThoaiNhan, MaKhuyenMai }) {
     const conn = await db.getConnection();
     try {
@@ -147,7 +148,7 @@ class Order {
       conn.release();
     }
   }
-
+  // Thống kê đơn hàng
   static async getOrderStatistics({ fromDate, toDate, year, quarter }) {
     try {
       let query = `
@@ -226,6 +227,14 @@ class Order {
       throw error;
     }
   }
+  // Cập nhật trạng thái thanh toán
+static async updatePaymentStatus(orderId, status) {
+  await db.query(
+    'UPDATE donhang SET TrangThaiThanhToan = ? WHERE MaDonHang = ?', 
+    [status, orderId]
+  );
+  return true;
+}
 }
 
 module.exports = Order;

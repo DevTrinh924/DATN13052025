@@ -1,5 +1,5 @@
 const CategoryNews = require('../models/categorieNew');
-
+// Lấy danh sách tất cả danh mục
 exports.getAllCategories = async (req, res) => {
   try {
     const categories = await CategoryNews.getAll();
@@ -17,7 +17,7 @@ exports.getAllCategories = async (req, res) => {
     });
   }
 };
-
+// Lấy thông tin danh mục theo ID
 exports.getCategoryById = async (req, res) => {
   try {
     const category = await CategoryNews.getById(req.params.id);
@@ -42,7 +42,7 @@ exports.getCategoryById = async (req, res) => {
     });
   }
 };
-
+// Tạo danh mục mới
 exports.createCategory = async (req, res) => {
   try {
     const { TenDanMucTT } = req.body;
@@ -69,7 +69,7 @@ exports.createCategory = async (req, res) => {
     });
   }
 };
-
+// Cập nhật thông tin danh mục
 exports.updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
@@ -97,7 +97,7 @@ exports.updateCategory = async (req, res) => {
     });
   }
 };
-
+// Xóa danh mục
 exports.deleteCategory = async (req, res) => {
   try {
     const { id } = req.params;
@@ -115,6 +115,7 @@ exports.deleteCategory = async (req, res) => {
     });
   }
 };
+// Lấy danh sách danh mục theo tên
 exports.addFavorite = async (req, res) => {
   try {
     const { MaKhachHang, MaSanPham } = req.body;

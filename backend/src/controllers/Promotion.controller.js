@@ -1,11 +1,7 @@
 const Promotion = require("../models/Promotion");
 const fs = require("fs");
 const path = require("path");
-
-// const getImageUrl = (filename) => {
-//   if (!filename) return null;
-//   return `/uploads/${filename}`;
-// };
+// Hàm để lấy URL hình ảnh từ tên file
 exports.applyPromotion = async (req, res) => {
   try {
     const { promoCode, subtotal } = req.body;
@@ -46,6 +42,7 @@ exports.applyPromotion = async (req, res) => {
     });
   }
 };
+// Lấy tất cả khuyến mãi
 exports.getAllPromotions = async (req, res) => {
   try {
     const promotions = await Promotion.getAll(req.query);
@@ -62,7 +59,7 @@ exports.getAllPromotions = async (req, res) => {
     });
   }
 };
-
+// Lấy khuyến mãi theo ID
 exports.getPromotionById = async (req, res) => {
   try {
     const promotion = await Promotion.getById(req.params.id);
@@ -86,7 +83,7 @@ exports.getPromotionById = async (req, res) => {
     });
   }
 };
-
+// Cập nhật trạng thái khuyến mãi
 exports.createPromotion = async (req, res) => {
   try {
     const promotionData = {
@@ -109,7 +106,7 @@ exports.createPromotion = async (req, res) => {
     });
   }
 };
-
+// Cập nhật khuyến mãi
 exports.updatePromotion = async (req, res) => {
   try {
     const currentPromotion = await Promotion.getById(req.params.id);
@@ -198,7 +195,7 @@ exports.updatePromotion = async (req, res) => {
     });
   }
 };
-
+// Xóa khuyến mãi
 exports.deletePromotion = async (req, res) => {
   try {
     await Promotion.delete(req.params.id);

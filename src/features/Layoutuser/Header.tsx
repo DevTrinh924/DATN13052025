@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import logo from "../../assets/images/logo.png";
-import { NavLink } from "react-router-dom";
+import logo from "../../assets/images/logo1.png";
+import { NavLink, useNavigate } from "react-router-dom";
 import { getCartCount } from "../../services/api/CartApi";
+import { getProducts } from "../../services/api/ProductsApi";
+import type { Product } from "../../types/models";
 
 const Header = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [showResults, setShowResults] = useState(false);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const header = document.getElementById("header");
@@ -31,11 +38,24 @@ const Header = () => {
       fetchCartCount();
     }
 
+    // Load all products for search
+    loadProducts();
+
     // Cleanup
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  const loadProducts = async () => {
+    try {
+      const products = await getProducts();
+      setAllProducts(products);
+    } catch (error) {
+      console.error("Error loading products:", error);
+    }
+  };
+
   const fetchCartCount = async () => {
     try {
       const count = await getCartCount();
@@ -44,6 +64,36 @@ const Header = () => {
       console.error("Lỗi khi lấy số lượng giỏ hàng:", error);
       setCartCount(0);
     }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    if (query.length > 0) {
+      const results = allProducts.filter(product =>
+        product.TenSanPham.toLowerCase().includes(query.toLowerCase())
+      );
+      setSearchResults(results.slice(0, 5)); // Hiển thị tối đa 5 kết quả
+      setShowResults(true);
+    } else {
+      setSearchResults([]);
+      setShowResults(false);
+    }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/sanpham?search=${encodeURIComponent(searchQuery)}`);
+      setShowResults(false);
+    }
+  };
+
+  const handleResultClick = (productId: number) => {
+    navigate(`/san-pham/${productId}`);
+    setSearchQuery("");
+    setShowResults(false);
   };
 
   return (
@@ -72,18 +122,22 @@ const Header = () => {
           <li><NavLink to="/trangchu">Trang chủ</NavLink></li>
           <li><NavLink to="/sanpham">Sản phẩm</NavLink></li>
           <li><NavLink to="/aboutus">About Us</NavLink></li>
+          <li><NavLink to="/ma-khuyenmai">Voucher</NavLink></li>
           <li><NavLink to="/lienhe">Liên hệ</NavLink></li>
           <li><NavLink to="/tintuc">Tin tức</NavLink></li>
 
           <li className="search-container">
-            <form action="/search" method="get" className="search-form">
+            <form onSubmit={handleSearchSubmit} className="search-form">
               <input
                 type="text"
-                name="q"
-                placeholder="Tìm kiếm..."
+                placeholder="Tìm kiếm sản phẩm..."
                 className="search-input"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                onFocus={() => searchQuery.length > 0 && setShowResults(true)}
+                onBlur={() => setTimeout(() => setShowResults(false), 200)}
               />
-              <button type="submit" className="search-button" title="Mở">
+              <button type="submit" className="search-button" title="Tìm kiếm">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width={16}
@@ -96,6 +150,36 @@ const Header = () => {
                 </svg>
               </button>
             </form>
+            
+            {showResults && searchResults.length > 0 && (
+              <div className="search-results-dropdown">
+                {searchResults.map((product) => (
+                 
+                  <div 
+                    key={product.MaSanPham} 
+                    className="search-result-item"
+                    onClick={() => handleResultClick(product.MaSanPham)}
+                  >
+                     <a href={`/san-pham/${product.MaSanPham}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className="search-result-image">
+                      <img
+                        src={product.Hinh ? `http://localhost:3000${product.Hinh}` : '/default-product.jpg'}
+                        alt={product.TenSanPham}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/default-product.jpg';
+                        }}
+                      />
+                    </div>
+                    <div className="search-result-info">
+                      <h4>{product.TenSanPham}</h4>
+                      <p>{product.Gia.toLocaleString('vi-VN')}₫</p>
+                    </div>
+                    </a>
+                  </div>
+                
+                ))}
+              </div>
+            )}
           </li>
 
           <li>

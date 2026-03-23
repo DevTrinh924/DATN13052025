@@ -1,36 +1,8 @@
 import axios from 'axios';
-
+// Đường dẫn API cho danh sách đơn hàng
 const API_URL = 'http://localhost:3000/api/orders';
-
-// Định nghĩa kiểu dữ liệu
-export interface Order {
-  MaDonHang: number;
-  NgayDat: string;
-  TrangThai: string;
-  TongTien: number;
-  MaKhachHang: number;
-  DiaChiGiaoHang: string;
-  PhuongThucThanhToan: string;
-  TrangThaiThanhToan: string;
-  MaKhuyenMai: number | null;
-  TenNguoiNhan: string;
-  SoDienThoaiNhan: string;
-  TenKhachHang: string;
-  SoDienThoai: string;
-  Email?: string;
-}
-
-export interface OrderDetail {
-  MaChiTiet: number;
-  SoLuong: number;
-  GiaTien: number;
-  Size: string;
-  Hinh: string;
-  MaDonHang: number;
-  MaSanPham: number;
-  TenSanPham: string;
-}
-
+// Định nghĩa kiểu dữ liệu cho đơn hàng
+import type {Order , OrderDetail} from '../../types/models';
 // Lấy chi tiết đơn hàng theo ID
 export const getOrderById = async (id: number): Promise<Order & { chiTiet: OrderDetail[] }> => {
   try {
@@ -44,7 +16,6 @@ export const getOrderById = async (id: number): Promise<Order & { chiTiet: Order
     throw error;
   }
 };
-
 // Cập nhật trạng thái đơn hàng
 export const updateOrderStatus = async (id: number, newStatus: string): Promise<{ message: string }> => {
   try {
@@ -69,7 +40,6 @@ export const updateOrderStatus = async (id: number, newStatus: string): Promise<
     throw new Error(error.response?.data?.message || 'Lỗi khi cập nhật trạng thái');
   }
 };
-
 // Lấy danh sách đơn hàng với bộ lọc
 export const getOrders = async (params: {
   status?: string;
@@ -86,7 +56,6 @@ export const getOrders = async (params: {
     throw error;
   }
 };
-
 // Lấy thống kê đơn hàng
 export const getOrderStats = async (params: {
   year?: string;
@@ -130,7 +99,6 @@ export const getOrderStats = async (params: {
     };
   }
 };
-
 // Xóa đơn hàng
 export const deleteOrder = async (id: number) => {
   try {
@@ -150,7 +118,6 @@ export const deleteOrder = async (id: number) => {
     throw error;
   }
 };
-
 // Tạo đơn hàng mới
 export const createOrder = async (orderData: {
   customerId: number;

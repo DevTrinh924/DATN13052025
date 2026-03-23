@@ -1,5 +1,7 @@
 const Comment = require("../models/Comment");
 
+
+// Lấy tất cả bình luận
 exports.getAllComments = async (req, res) => {
   try {
     const comments = await Comment.getAll();
@@ -9,7 +11,7 @@ exports.getAllComments = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Duyệt bình luận
 exports.approveComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -20,6 +22,7 @@ exports.approveComment = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+// Tạo bình luận mới
 exports.createComment = async (req, res) => {
   try {
     const { SoSao, BinhLuan, MaSanPham } = req.body;
@@ -51,6 +54,7 @@ exports.createComment = async (req, res) => {
     });
   }
 };
+// Từ chối bình luận
 exports.rejectComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -61,7 +65,7 @@ exports.rejectComment = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Xóa bình luận
 exports.deleteComment = async (req, res) => {
   try {
     const { id } = req.params;

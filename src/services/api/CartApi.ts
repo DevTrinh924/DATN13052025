@@ -1,10 +1,11 @@
 // services/api/CartApi.ts
 import axios from 'axios';
-
+// Đường dẫn API cho giỏ hàng
 const CART_API_URL = 'http://localhost:3000/api/cart';
+// Định nghĩa kiểu dữ liệu cho CartItem
 import type {CartItem} from '../../types/models';
 
-
+// Định nghĩa kiểu dữ liệu cho CartItem
 export const getCart = async (): Promise<CartItem[]> => {
   try {
     const token = localStorage.getItem('token');
@@ -31,7 +32,7 @@ export const getCart = async (): Promise<CartItem[]> => {
     return [];
   }
 };
-
+// Thêm sản phẩm vào giỏ hàng
 export const addToCart = async (item: Omit<CartItem, 'MaGioHang'>): Promise<{success: boolean, data: CartItem[], message: string}> => {
   try {
     const token = localStorage.getItem('token');
@@ -60,6 +61,7 @@ export const addToCart = async (item: Omit<CartItem, 'MaGioHang'>): Promise<{suc
     throw new Error(error.response?.data?.message || error.message || 'Failed to add to cart');
   }
 };
+// Cập nhật số lượng sản phẩm trong giỏ hàng
 export const updateCartItem = async (cartId: number, quantity: number): Promise<CartItem[]> => {
   try {
     const token = localStorage.getItem('token');
@@ -78,7 +80,7 @@ export const updateCartItem = async (cartId: number, quantity: number): Promise<
     throw new Error(error.response?.data?.message || 'Failed to update cart item');
   }
 };
-
+// Xoá sản phẩm khỏi giỏ hàng
 export const removeFromCart = async (cartId: number): Promise<CartItem[]> => {
   try {
     const token = localStorage.getItem('token');
@@ -97,7 +99,7 @@ export const removeFromCart = async (cartId: number): Promise<CartItem[]> => {
     throw new Error(error.response?.data?.message || 'Failed to remove from cart');
   }
 };
-
+// Xoá toàn bộ giỏ hàng
 export const clearCart = async (): Promise<void> => {
   try {
     const token = localStorage.getItem('token');
@@ -115,6 +117,7 @@ export const clearCart = async (): Promise<void> => {
     throw new Error(error.response?.data?.message || 'Failed to clear cart');
   }
 };
+// Lấy số lượng sản phẩm trong giỏ hàng
 export const getCartCount = async (): Promise<number> => {
   try {
     const token = localStorage.getItem('token');

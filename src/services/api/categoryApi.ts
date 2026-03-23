@@ -1,8 +1,9 @@
 import axios from 'axios';
-
+// Đường dẫn API cho danh mục
 const API_URL = 'http://localhost:3000/api/categories';
+// Định nghĩa kiểu dữ liệu cho Category
 import type {Category} from '../../types/models';
-
+// Lấy danh sách các danh mục
 export const getCategories = async (): Promise<Category[]> => {
   try {
     const response = await axios.get(API_URL);
@@ -12,6 +13,7 @@ export const getCategories = async (): Promise<Category[]> => {
     return []; // Trả về mảng rỗng nếu có lỗi
   }
 };
+// Lấy danh mục theo ID
 export const getCategoryById = async (id: number): Promise<Category> => {
   try {
     const response = await axios.get(`${API_URL}/${id}`);
@@ -22,7 +24,7 @@ export const getCategoryById = async (id: number): Promise<Category> => {
   }
 
 };
-
+// Tạo mới danh mục
 export const createCategory = async (formData: FormData): Promise<Category> => {
   try {
     const response = await axios.post(API_URL, formData, {
@@ -52,7 +54,7 @@ export const updateCategory = async (id: number, formData: FormData): Promise<Ca
     }
   }
 };
-
+// Xoá danh mục
 export const deleteCategory = async (id: number): Promise<void> => {
   try {
     await axios.delete(`${API_URL}/${id}`);

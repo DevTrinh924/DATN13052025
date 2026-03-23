@@ -14,9 +14,7 @@ const Tintucct = () => {
   const [relatedNews, setRelatedNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchNewsData = async () => {
+  const fetchNewsData = async () => {
       try {
         if (!id) {
           navigate('/not-found');
@@ -52,25 +50,13 @@ const Tintucct = () => {
         setLoading(false);
       }
     };
-
+  useEffect(() => {
     fetchNewsData();
   }, [id, navigate]);
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '50px', textAlign: 'center' }}>
-        <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Đang tải...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container alert alert-danger" style={{ marginTop: '20px' }}>
-        {error}
-      </div>
     );
   }
 
@@ -108,7 +94,7 @@ const Tintucct = () => {
         <div className="breadcrumb">
           <Link to="/" style={{ textDecoration: "none" }}>Trang chủ</Link>
           <span>/</span>
-          <Link to="/tintuc" style={{ textDecoration: "none" }}>Tin tức</Link>
+          <Link to="/tintuc" style={{ textDecoration: "none" }}>Tin tức chi tiết</Link>
         </div>
       </div>
       {/* News Detail Content */}
@@ -117,17 +103,6 @@ const Tintucct = () => {
           <div className="news-header">
             <span className="news-category-ct">{news.TenDanMucTT || 'Tin tức'}</span>
             <h1 className="news-title">{news.TieuDe}</h1>
-            <div className="news-meta">
-              <span>
-                <i className="far fa-calendar-alt" /> {formatDate(news.NgayDang)}
-              </span>
-              <span>
-                <i className="far fa-eye" /> {news.LuotXem || 0} lượt xem
-              </span>
-              <span>
-                <i className="far fa-user" /> Luxury Jewelry
-              </span>
-            </div>
           </div>
           
           <div className="news-image1">
@@ -142,8 +117,7 @@ const Tintucct = () => {
           </div>
           
           <div 
-            className="news-content-ct" 
-            dangerouslySetInnerHTML={{ __html: news.NoiDungChiTiet || 'Nội dung đang được cập nhật...' }}
+            className="news-content-ct"  dangerouslySetInnerHTML={{ __html: news.NoiDungChiTiet || 'Nội dung đang được cập nhật...' }}
           />
         </div>
       </section>
@@ -177,12 +151,9 @@ const Tintucct = () => {
                       </span>
                       
                       <h3 className="card-title related-title">
-                        <Link 
-                          to={`/tin-tuc/${item.MaTinTuc}`} 
-                          className="text-decoration-none text-dark"
-                        >
+                        
                           {item.TieuDe}
-                        </Link>
+                        
                       </h3>
                       <div className="card-text related-meta text-muted small">
                         <span className="me-3">
@@ -192,12 +163,11 @@ const Tintucct = () => {
                         <div className="card-text related-meta text-muted small">
                         <span className="me-3">
                           <Link to={`/tin-tuc/${item.MaTinTuc}`} style={{ textDecoration: "none" }} className="read-more">
-                      Đọc tiếp
-                    </Link>
+                            Đọc tiếp
+                            </Link>
+                    
                         </span>
-                        <span>
-                          <i className="far fa-eye me-1" /> {item.LuotXem || 0}
-                        </span>
+        
                       </div>
                   
                     </div>

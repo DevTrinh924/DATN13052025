@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class Cart {
+  // Lấy giỏ hàng theo ID người dùng
   static async getByUserId(userId) {
     try {
       const [rows] = await db.query(`
@@ -21,65 +22,65 @@ class Cart {
       throw error;
     }
   }
+  // Thêm sản phẩm vào giỏ hàng
+  static async addItem(userId, productId, quantity, size) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
 
-
-static async addItem(userId, productId, quantity, size) {
-  const conn = await db.getConnection();
-  try {
-    await conn.beginTransaction();
-
-    // Kiểm tra sản phẩm có tồn tại không
-    const [product] = await conn.query(
-      'SELECT * FROM sanpham WHERE MaSanPham = ?',
-      [productId]
-    );
-    
-    if (!product.length) {
-      throw new Error('Sản phẩm không tồn tại');
-    }
-
-    // Kiểm tra số lượng tồn kho
-    if (product[0].SoLuong < quantity) {
-      throw new Error('Số lượng sản phẩm không đủ');
-    }
-
-    // Kiểm tra xem sản phẩm đã có trong giỏ hàng chưa
-    const [existing] = await conn.query(
-      'SELECT * FROM giohang WHERE MaKhachHang = ? AND MaSanPham = ? AND Size = ?',
-      [userId, productId, size]
-    );
-
-    if (existing.length > 0) {
-      // Nếu đã có thì cập nhật số lượng
-      const newQuantity = existing[0].SoLuong + quantity;
+      // Kiểm tra sản phẩm có tồn tại không
+      const [product] = await conn.query(
+        'SELECT * FROM sanpham WHERE MaSanPham = ?',
+        [productId]
+      );
       
-      // Kiểm tra lại số lượng tồn kho
-      if (product[0].SoLuong < newQuantity) {
+      if (!product.length) {
+        throw new Error('Sản phẩm không tồn tại');
+      }
+
+      // Kiểm tra số lượng tồn kho
+      if (product[0].SoLuong < quantity) {
         throw new Error('Số lượng sản phẩm không đủ');
       }
 
-      await conn.query(
-        'UPDATE giohang SET SoLuong = ? WHERE MaGioHang = ?',
-        [newQuantity, existing[0].MaGioHang]
+      // Kiểm tra xem sản phẩm đã có trong giỏ hàng chưa
+      const [existing] = await conn.query(
+        'SELECT * FROM giohang WHERE MaKhachHang = ? AND MaSanPham = ? AND Size = ?',
+        [userId, productId, size]
       );
-    } else {
-      // Nếu chưa có thì thêm mới
-      await conn.query(
-        'INSERT INTO giohang (MaKhachHang, MaSanPham, SoLuong, Size, Hinh) VALUES (?, ?, ?, ?, ?)',
-        [userId, productId, quantity, size, product[0].Hinh]
-      );
-    }
 
-    await conn.commit();
-    return true;
-  } catch (error) {
-    await conn.rollback();
-    console.error('Lỗi khi thêm vào giỏ hàng:', error);
-    throw error;
-  } finally {
-    conn.release();
+      if (existing.length > 0) {
+        // Nếu đã có thì cập nhật số lượng
+        const newQuantity = existing[0].SoLuong + quantity;
+        
+        // Kiểm tra lại số lượng tồn kho
+        if (product[0].SoLuong < newQuantity) {
+          throw new Error('Số lượng sản phẩm không đủ');
+        }
+
+        await conn.query(
+          'UPDATE giohang SET SoLuong = ? WHERE MaGioHang = ?',
+          [newQuantity, existing[0].MaGioHang]
+        );
+      } else {
+        // Nếu chưa có thì thêm mới
+        await conn.query(
+          'INSERT INTO giohang (MaKhachHang, MaSanPham, SoLuong, Size, Hinh) VALUES (?, ?, ?, ?, ?)',
+          [userId, productId, quantity, size, product[0].Hinh]
+        );
+      }
+
+      await conn.commit();
+      return true;
+    } catch (error) {
+      await conn.rollback();
+      console.error('Lỗi khi thêm vào giỏ hàng:', error);
+      throw error;
+    } finally {
+      conn.release();
+    }
   }
-}
+// Cập nhật số lượng sản phẩm trong giỏ hàng
   static async updateItem(cartId, quantity) {
     // Kiểm tra số lượng hợp lệ
     if (quantity < 1) {
@@ -107,7 +108,7 @@ static async addItem(userId, productId, quantity, size) {
     );
     return true;
   }
-
+// Xóa sản phẩm khỏi giỏ hàng
   static async removeItem(cartId) {
     const [result] = await db.query('DELETE FROM giohang WHERE MaGioHang = ?', [cartId]);
     if (result.affectedRows === 0) {
@@ -115,7 +116,7 @@ static async addItem(userId, productId, quantity, size) {
     }
     return true;
   }
-
+// Xóa toàn bộ giỏ hàng của người dùng
   static async clearCart(userId) {
     await db.query('DELETE FROM giohang WHERE MaKhachHang = ?', [userId]);
     return true;

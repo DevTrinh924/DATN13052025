@@ -464,6 +464,7 @@ const Promotion = () => {
                 </button>
               </div>
               <select
+                title="Lọc theo trạng thái"
                 className="filter-select"
                 name="status"
                 value={filters.status}
@@ -476,6 +477,7 @@ const Promotion = () => {
                 <option value="da_ket_thuc">Đã kết thúc</option>
               </select>
               <select
+                title="Sắp xếp theo"
                 className="filter-select"
                 name="sort"
                 value={filters.sort}

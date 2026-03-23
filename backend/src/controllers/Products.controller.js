@@ -2,12 +2,12 @@ const Product = require("../models/Products");
 const fs = require("fs");
 const path = require("path");
 
-// Hàm tạo URL ảnh đầy đủ
+// Hàm để lấy URL hình ảnh từ tên file
 const getImageUrl = (filename) => {
   if (!filename) return null;
   return `/uploads/${filename}`; // Thêm '/uploads/' vào trước tên file
 };
-
+// Lấy tất cả sản phẩm
 exports.getAllProducts = async (req, res) => {
   try {
     const products = await Product.getAll();
@@ -20,7 +20,7 @@ exports.getAllProducts = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
+// Lấy sản phẩm theo ID
 exports.getProductById = async (req, res) => {
   try {
     const product = await Product.getById(req.params.id);
@@ -35,6 +35,7 @@ exports.getProductById = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+// Tạo sản phẩm mới
 exports.createProduct = async (req, res) => {
   try {
     const productData = {
@@ -54,7 +55,7 @@ exports.createProduct = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
-
+// Cập nhật sản phẩm
 exports.updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
@@ -90,7 +91,9 @@ exports.updateProduct = async (req, res) => {
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
-};exports.deleteProduct = async (req, res) => {
+};
+// Xóa sản phẩm
+exports.deleteProduct = async (req, res) => {
   try {
     const product = await Product.getById(req.params.id);
     if (!product) {
@@ -111,7 +114,7 @@ exports.updateProduct = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
+// Lấy sản phẩm theo loại
 exports.getProductsByCategory = async (req, res) => {
   try {
     const products = await Product.getByCategory(req.params.categoryId);

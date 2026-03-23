@@ -4,36 +4,116 @@ import { getCategories } from "../../services/api/categoryApi";
 import { getProducts } from "../../services/api/ProductsApi";
 import { getNews } from "../../services/api/ListNewApi";
 import { addToCart, getCartCount } from "../../services/api/CartApi";
-import { getFavorites, addToWishlist, deleteFavorite } from "../../services/api/YeuthichApi";
+import { getFavorites, addToWishlist, deleteFavorite, getAllFavoritesPublic } from "../../services/api/YeuthichApi";
 import '../../assets/styles/user/trangchu.css';
 import { Link } from "react-router-dom";
 import Swal from 'sweetalert2';
 import type { Product, News, Category, Favorite } from '../../types/models';
 
-
 const Trangchu = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [news, setNews] = useState<News[]>([]);
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [allFavorites, setAllFavorites] = useState<Favorite[]>([]);
   const [userFavorites, setUserFavorites] = useState<Favorite[]>([]);
   const [cartCount, setCartCount] = useState(0);
   const [loading, setLoading] = useState<boolean>(true);
+  const [ratings, setRatings] = useState<{[key: number]: number}>({});
 
   // Hàm xử lý URL hình ảnh
   const getImageUrl = (imagePath: string | undefined) => {
     if (!imagePath) return "https://images.unsplash.com/photo-1605100804763-247f67b3557e";
-    // Nếu đã là URL đầy đủ
     if (imagePath.startsWith('http') || imagePath.startsWith('https')) {
       return imagePath;
     }
-    // Nếu bắt đầu bằng /uploads/ (đã được xử lý từ backend)
     if (imagePath.startsWith('/uploads/')) {
       return `http://localhost:3000${imagePath}`;
     }
-    // Trường hợp còn lại - đường dẫn tương đối
     return `http://localhost:3000/uploads/${imagePath}`;
   };
+
+  // Hàm lấy rating từ API
+  const fetchRatings = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/comment');
+      const comments = await response.json();
+      
+      const ratingMap: {[key: number]:{total:number ;count:number}} = {};
+
+      
+      comments.forEach((comment: any) => {
+        if (comment.TrangThai === 'da_duyet' && comment.MaSanPham) {
+          if (!ratingMap[comment.MaSanPham]) {
+            ratingMap[comment.MaSanPham] = { total: 0, count: 0 };
+          }
+          ratingMap[comment.MaSanPham].total += comment.SoSao;
+          ratingMap[comment.MaSanPham].count += 1;
+        }
+      });
+      
+      // Tính điểm trung bình
+      const averagedRatings: {[key: number]: number} = {};
+      Object.keys(ratingMap).forEach(key => {
+        const productId = parseInt(key);
+        averagedRatings[productId] = ratingMap[productId].total / ratingMap[productId].count;
+      });
+      
+      setRatings(averagedRatings);
+    } catch (error) {
+      console.error("Lỗi khi lấy đánh giá:", error);
+    }
+  };
+
+  // Hàm hiển thị sao đánh giá
+  const renderRatingStars = (productId: number) => {
+    const rating = ratings[productId] || 0;
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+
+    return (
+      <>
+        {[...Array(fullStars)].map((_, i) => (
+          <svg
+            key={i}
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star-fill"
+            viewBox="0 0 16 16"
+          >
+            <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+          </svg>
+        ))}
+        {hasHalfStar && (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star-half"
+            viewBox="0 0 16 16"
+          >
+            <path d="M5.354 5.119 7.538.792A.516.516 0 0 1 8 .5c.183 0 .366.097.465.292l2.184 4.327 4.898.696A.537.537 0 0 1 16 6.32a.548.548 0 0 1-.17.445l-3.523 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256a.52.52 0 0 1-.146.05c-.342.06-.668-.254-.6-.642l.83-4.73L.173 6.765a.55.55 0 0 1-.172-.403.58.58 0 0 1 .085-.302.513.513 0 0 1 .37-.245l4.898-.696zM8 12.027a.5.5 0 0 1 .232.056l3.686 1.894-.694-3.957a.565.565 0 0 1 .162-.505l2.907-2.77-4.052-.576a.525.525 0 0 1-.393-.288L8.001 2.223 8 2.226v9.8z" />
+          </svg>
+        )}
+        {[...Array(5 - fullStars - (hasHalfStar ? 1 : 0))].map((_, i) => (
+          <svg
+            key={i + fullStars + 1}
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star"
+            viewBox="0 0 16 16"
+          >
+            <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.565.565 0 0 0-.163-.505L1.71 6.745l4.052-.576a.525.525 0 0 0 .393-.288L8 2.223l1.847 3.658a.525.525 0 0 0 .393.288l4.052.575-2.906 2.77a.565.565 0 0 0-.163.506l.694 3.957-3.686-1.894a.503.503 0 0 0-.461 0z" />
+          </svg>
+        ))}
+      </>
+    );
+  };
+
   // Hàm kiểm tra sản phẩm đã được yêu thích bởi người dùng hiện tại chưa
   const isFavorite = (productId: number) => {
     const userString = localStorage.getItem("user");
@@ -49,7 +129,7 @@ const Trangchu = () => {
     const userString = localStorage.getItem("user");
 
     if (!token || !userString) {
-  Swal.fire({
+      Swal.fire({
         title: "Thông báo",
         text: "Vui lòng đăng nhập để sử dụng tính năng này",
         icon: "warning",
@@ -63,6 +143,7 @@ const Trangchu = () => {
       });
       return;
     }
+    
     const user = JSON.parse(userString);
 
     try {
@@ -102,57 +183,58 @@ const Trangchu = () => {
   };
 
   // Hàm thêm vào giỏ hàng
-const addToCartHandler = async (productId: number, size: string ="", quantity: number = 1) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    Swal.fire({
-      title: 'Thông báo',
-      text: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
-      icon: 'warning',
-      confirmButtonText: 'Đóng'
-    });
-    return;
-  }
-
-  try {
-    const product = products.find(p => p.MaSanPham === productId);
-    if (!product) {
-      throw new Error('Sản phẩm không tồn tại');
-    }
-
-    const response = await addToCart({
-      MaSanPham: productId,
-      TenSanPham: product.TenSanPham,
-      Gia: product.Gia,
-      Hinh: product.Hinh,
-      SoLuong: quantity,
-      Size: size
-    });
-    
-    if (response.success) {
-      // Cập nhật số lượng giỏ hàng
-      const count = await getCartCount();
-      setCartCount(count);
-      
+  const addToCartHandler = async (productId: number, size: string = "", quantity: number = 1) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
       Swal.fire({
-        title: 'Thành công',
-        text: 'Đã thêm sản phẩm vào giỏ hàng',
-        icon: 'success',
+        title: 'Thông báo',
+        text: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+        icon: 'warning',
         confirmButtonText: 'Đóng'
       });
-    } else {
-      throw new Error(response.message || 'Lỗi khi thêm vào giỏ hàng');
+      return;
     }
-  } catch (error: any) {
-    Swal.fire({
-      title: 'Lỗi',
-      text: error.message || 'Lỗi khi thêm vào giỏ hàng',
-      icon: 'error',
-      confirmButtonText: 'Đóng'
-    });
-    console.error("Lỗi khi thêm vào giỏ hàng:", error);
-  }
-};
+
+    try {
+      const product = products.find(p => p.MaSanPham === productId);
+      if (!product) {
+        throw new Error('Sản phẩm không tồn tại');
+      }
+
+      const response = await addToCart({
+        MaSanPham: productId,
+        TenSanPham: product.TenSanPham,
+        Gia: product.Gia,
+        Hinh: product.Hinh,
+        SoLuong: quantity,
+        Size: size
+      });
+      
+      if (response.success) {
+        // Cập nhật số lượng giỏ hàng
+        const count = await getCartCount();
+        setCartCount(count);
+        
+        Swal.fire({
+          title: 'Thành công',
+          text: 'Đã thêm sản phẩm vào giỏ hàng',
+          icon: 'success',
+          confirmButtonText: 'Đóng'
+        });
+      } else {
+        throw new Error(response.message || 'Lỗi khi thêm vào giỏ hàng');
+      }
+    } catch (error: any) {
+      Swal.fire({
+        title: 'Lỗi',
+        text: error.message || 'Lỗi khi thêm vào giỏ hàng',
+        icon: 'error',
+        confirmButtonText: 'Đóng'
+      });
+      console.error("Lỗi khi thêm vào giỏ hàng:", error);
+    }
+  };
+
   // Hàm fetch dữ liệu
   const fetchData = async () => {
     try {
@@ -163,20 +245,26 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
         getCategories(),
         getProducts(),
         getNews(),
-        token ? getFavorites(token) : Promise.resolve([])
+        getAllFavoritesPublic()
       ]);
 
       setCategories(categoriesData);
       setProducts(productsData);
       setNews(newsData);
-      setFavorites(favoritesData);
-      setUserFavorites(favoritesData);
+      setAllFavorites(favoritesData);
 
-      // Lấy số lượng giỏ hàng nếu đã đăng nhập
+      // Nếu đã đăng nhập, lấy danh sách yêu thích của user
       if (token) {
+        const userFavs = await getFavorites(token);
+        setUserFavorites(userFavs);
+        
+        // Lấy số lượng giỏ hàng
         const count = await getCartCount();
         setCartCount(count);
       }
+
+      // Lấy đánh giá sản phẩm
+      await fetchRatings();
 
       setLoading(false);
     } catch (error) {
@@ -221,7 +309,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
               </p>
               <a
                 href="#"
-                className="btn-luxury"
+                className="btn-luxury1"
                 style={{ display: "flex", textAlign: "center" }}
               >
                 Mua ngay
@@ -239,7 +327,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
             <div className="slide-content">
               <h1>Bộ sưu tập mới 2025</h1>
               <p>Những thiết kế độc quyền chỉ có tại 4 Dreams, mang đậm dấu ấn cá nhân</p>
-              <a href="#" className="btn-luxury">
+              <a href="#" className="btn-luxury1">
                 Khám phá ngay
               </a>
             </div>
@@ -257,7 +345,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
               <p>
                 Ưu đãi đặc biệt cho bộ sưu tập trang sức mùa hè 2025
               </p>
-              <a href="" className="btn-luxury">
+              <a href="" className="btn-luxury1">
                 Xem ưu đãi
               </a>
             </div>
@@ -379,7 +467,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
             <p className="mb-4">
               Áp dụng cho tất cả sản phẩm mới. Ưu đãi đến 31/08! Thời gian có hạn.
             </p>
-            <a href="#" className="btn-luxury">
+            <a href="#" className="btn-luxury1">
               Xem ngay
             </a>
           </div>
@@ -394,7 +482,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
             <p>Những sản phẩm được khách hàng yêu thích nhất</p>
           </div>
           <div className="products-grid">
-            {favorites.slice(0, 6).map((favorite) => (
+            {allFavorites.slice(0, 6).map((favorite) => (
               <div className="product-card" key={`${favorite.MaKhachHang}-${favorite.MaSanPham}`}>
                 <div className="product-badge">Yêu thích</div>
                 <div className="product-image">
@@ -463,19 +551,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
                   </div>
                   <div className="product-meta">
                     <span className="product-rating">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <svg
-                          key={star}
-                          xmlns="http://www.w3.org/2000/svg"
-                          width={16}
-                          height={16}
-                          fill="currentColor"
-                          className="bi bi-star-fill"
-                          viewBox="0 0 16 16"
-                        >
-                          <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
-                        </svg>
-                      ))}
+                      {renderRatingStars(favorite.MaSanPham)}
                     </span>
                   </div>
                 </div>
@@ -489,6 +565,7 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
           </div>
         </div>
       </section>
+
       {/* Testimonial Section */}
       <section className="testimonial-section">
         <div className="container">
@@ -588,21 +665,8 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
                     </div>
                     <div className="product-meta">
                       <span className="product-rating">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <svg
-                            key={star}
-                            xmlns="http://www.w3.org/2000/svg"
-                            width={16}
-                            height={16}
-                            fill="currentColor"
-                            className="bi bi-star-fill"
-                            viewBox="0 0 16 16"
-                          >
-                            <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
-                          </svg>
-                        ))}
+                        {renderRatingStars(product.MaSanPham)}
                       </span>
-                      <span>Đã bán: {Math.floor(Math.random() * 100)}</span>
                     </div>
                   </div>
                 </Link>

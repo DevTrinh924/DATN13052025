@@ -19,9 +19,8 @@ const ProtectedRoute = ({ children, adminOnly = false, requireAuth = true }: Pro
   // Debug: log thông tin user
   console.log("[ProtectedRoute] User:", user);
   console.log("[ProtectedRoute] Token:", token);
-
-  useEffect(() => {
-    const verifyToken = async () => {
+  // Hàm để xác minh token và lấy thông tin người dùng
+  const verifyToken = async () => {
       if (token) {
         try {
           const response = await getCurrentUser(token);
@@ -39,11 +38,11 @@ const ProtectedRoute = ({ children, adminOnly = false, requireAuth = true }: Pro
         }
       }
     };
-
+  // Kiểm tra token khi component được mount hoặc khi token thay đổi
+  useEffect(() => {
     verifyToken();
   }, [token]);
-
-  useEffect(() => {
+  // Hàm kiểm tra giỏ hàng khi vào trang thanh toán
     const checkCartForCheckout = async () => {
       if (location.pathname === '/thanhtoan') {
         setIsCheckingCart(true);
@@ -70,7 +69,8 @@ const ProtectedRoute = ({ children, adminOnly = false, requireAuth = true }: Pro
         }
       }
     };
-
+  // Kiểm tra giỏ hàng khi vào trang thanh toán
+  useEffect(() => {
     checkCartForCheckout();
   }, [location.pathname]);
 
@@ -99,63 +99,3 @@ const ProtectedRoute = ({ children, adminOnly = false, requireAuth = true }: Pro
 
 export default ProtectedRoute;
 
-
-// import { useEffect } from 'react';
-// import { Navigate, useLocation } from 'react-router-dom';
-// import { getCurrentUser } from '../services/api/ClientApi';
-// import { getCartCount } from '../services/api/CartApi'; // Giả sử bạn có hàm này
-// interface ProtectedRouteProps {
-//   children: React.ReactNode;
-//   adminOnly?: boolean;
-//   requireAuth?: boolean;
-// }
-
-// const ProtectedRoute = ({ children, adminOnly = false, requireAuth = true }: ProtectedRouteProps) => {
-//   const location = useLocation();
-//   const token = localStorage.getItem('token');
-//   const user = JSON.parse(localStorage.getItem('user') || 'null');
-//   // Debug: log thông tin user
-//   console.log("[ProtectedRoute] User:", user);
-//   console.log("[ProtectedRoute] Token:", token);
-// // ProtectedRoute.tsx
-// useEffect(() => {
-//   const verifyToken = async () => {
-//     if (token) {
-//       try {
-//         const response = await getCurrentUser(token);
-//         if (!response.success || !response.user) {
-//           localStorage.removeItem('token');
-//           localStorage.removeItem('user');
-//         } else {
-//           // Cập nhật thông tin user nếu cần
-//           localStorage.setItem('user', JSON.stringify(response.user));
-//         }
-//       } catch (error) {
-//         console.error('Lỗi xác minh mã thông báo:', error);
-//         localStorage.removeItem('token');
-//         localStorage.removeItem('user');
-//       }
-//     }
-//   };
-
-//   verifyToken();
-// }, [token]);
-//   if (requireAuth) {
-//     if (!token || !user) {
-//       return <Navigate to="/login" state={{ from: location }} replace />;
-//     }
-
-//     if (adminOnly && user.VaiTro !== 'admin') {
-//       return <Navigate to="/" replace />;
-//     }
-//   } else {
-//     // Nếu route không yêu cầu auth nhưng user đã đăng nhập
-//     if (token && user) {
-//       return <Navigate to={user.VaiTro === 'admin' ? '/admin' : '/'} replace />;
-//     }
-//   }
-
-//   return children;
-// };
-
-// export default ProtectedRoute;

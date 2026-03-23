@@ -1,7 +1,8 @@
 const db = require('../config/db');
 
 class Yeuthich {
-  static async getAll() {
+  // Lấy tất cả sản phẩm yêu thích
+   static async getAll() {
     const [rows] = await db.query(`
       SELECT yt.*, sp.TenSanPham, sp.Gia, sp.Hinh AS SanPhamHinh, sp.Size, sp.ChatLieu, sp.NoiDungChiTiet,
              dm.TenDanMuc, kh.HoTen, kh.avatar AS KhachHangAvatar 
@@ -14,6 +15,7 @@ class Yeuthich {
     return rows;
   }
 
+  // Lấy sản phẩm yêu thích theo mã khách hàng và mã sản phẩm
   static async getById({ MaKhachHang, MaSanPham }) {
     const [rows] = await db.query(`
       SELECT yt.*, 
@@ -28,21 +30,21 @@ class Yeuthich {
     `, [MaKhachHang, MaSanPham]);
     return rows[0];
   }
-
+// Thêm sản phẩm vào danh sách yêu thích
   static async create({ MaKhachHang, MaSanPham }) {
     await db.query(
       'INSERT INTO yeuthich (MaKhachHang, MaSanPham, NgayThem) VALUES (?, ?, NOW())',
       [MaKhachHang, MaSanPham]
     );
   }
-
+// Cập nhật sản phẩm yêu thích
 static async delete({ MaKhachHang, MaSanPham }) {
   await db.query(
     'DELETE FROM yeuthich WHERE MaKhachHang = ? AND MaSanPham = ?',
     [MaKhachHang, MaSanPham]
   );
 }
-
+  // Kiểm tra sản phẩm đã yêu thích hay chưa
 static async checkExisting({ MaKhachHang, MaSanPham }) {
   const [rows] = await db.query(
     'SELECT * FROM yeuthich WHERE MaKhachHang = ? AND MaSanPham = ?',
@@ -50,29 +52,7 @@ static async checkExisting({ MaKhachHang, MaSanPham }) {
   );
   return rows.length > 0;
 }
-static async getPopularFavorites() {
-  const [rows] = await db.query(`
-    SELECT 
-      sp.MaSanPham,
-      sp.TenSanPham,
-      sp.Gia,
-      sp.Hinh,
-      sp.MoTaNgan,
-      sp.Size,
-      sp.ChatLieu,
-      sp.NoiDungChiTiet,
-      sp.MaDanMuc,
-      dm.TenDanMuc,
-      COUNT(yt.MaSanPham) as SoLuongYeuThich
-    FROM yeuthich yt
-    JOIN sanpham sp ON yt.MaSanPham = sp.MaSanPham
-    JOIN danhmucsanpham dm ON sp.MaDanMuc = dm.MaDanMuc
-    GROUP BY yt.MaSanPham
-    ORDER BY SoLuongYeuThich DESC
-    LIMIT 6
-  `);
-  return rows;
 }
-}
+
 
 module.exports = Yeuthich;

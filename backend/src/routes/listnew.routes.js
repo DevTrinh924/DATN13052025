@@ -3,22 +3,17 @@ const router = express.Router();
 const listnewController = require('../controllers/listnew.controller');
 const upload = require('../utils/upload');
 
-// Get all news
+//Lấy tất cả tin tức
 router.get('/', listnewController.getAllListnew);
-
-// Get news by ID
+// Lấy tin tức theo ID
 router.get('/:id', listnewController.getNewsById);
-
-// Create new news
+// Tạo mới tin tức
 router.post('/', upload.single('Hinh'), listnewController.createNews);
-
-// Update news
+// Cập nhật tin tức
 router.put('/:id', upload.single('Hinh'), listnewController.updateNews);
-
-// Delete news
+// Xóa tin tức
 router.delete('/:id', listnewController.deleteNews);
-
-// Get news by category
+// Lấy tin tức theo danh mục
 router.get('/category/:categoryId', listnewController.getNewsByCategory);
 
 module.exports = router;

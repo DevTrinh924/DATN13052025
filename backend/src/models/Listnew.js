@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class News {
+  // Lấy tất cả tin tức
   static async getAll() {
     const [rows] = await db.query(`
       SELECT t.*, d.TenDanMucTT
@@ -10,7 +11,7 @@ class News {
     `);
     return rows;
   }
-
+  // Lấy tin tức theo ID
   static async getById(id) {
     const [rows] = await db.query(`
       SELECT t.*, d.TenDanMucTT
@@ -20,7 +21,7 @@ class News {
     `, [id]);
     return rows[0];
   }
-
+  // Tạo mới tin tức
   static async create(newsData) {
     const { 
       TieuDe, 
@@ -39,7 +40,7 @@ class News {
     
     return result.insertId;
   }
-
+  // Cập nhật tin tức
   static async update(id, newsData) {
     const { 
       TieuDe, 
@@ -77,12 +78,12 @@ class News {
     
     return this.getById(id);
   }
-
+  // Xóa tin tức
   static async delete(id) {
     await db.query('DELETE FROM tintuc WHERE MaTinTuc = ?', [id]);
     return true;
   }
-
+  // Lấy tin tức theo danh mục
   static async getByCategory(categoryId) {
     const [rows] = await db.query(
       'SELECT t.*, d.TenDanMucTT FROM tintuc t JOIN danhmuctintuc d ON t.MaDanMucTT = d.MaDanMucTT WHERE t.MaDanMucTT = ? ORDER BY t.MaTinTuc DESC',

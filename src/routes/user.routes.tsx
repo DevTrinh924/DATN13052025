@@ -9,7 +9,10 @@ import Giohang from '../pages/user/Giohang';
 import Sanphanct from '../pages/user/Sanphanct';
 import Profile from '../pages/user/profile';
 import Tintucct from '../pages/user/Tintutucct';
-
+// Thêm import
+import ThanhCong from '../pages/user/ThanhCong';
+import ThatBai from '../pages/user/ThatBai';
+import Voucher from '../pages/user/voucher';
 // import Tintucct from '../pages/user/tintuc_chitiet';
 
 const UserRoutes = () => {
@@ -26,7 +29,9 @@ const UserRoutes = () => {
         <Route path="tintuc" element={<Tintuc />} />
         <Route path="giohang" element={<Giohang />} />
         <Route path="profile" element={<Profile />} />
-       
+       <Route path="thanh-toan/thanh-cong" element={<ThanhCong />} />
+        <Route path="thanh-toan/that-bai" element={<ThatBai />} />
+        <Route path="ma-khuyenmai" element={<Voucher />} />
       </Route>
     </Routes>
   );

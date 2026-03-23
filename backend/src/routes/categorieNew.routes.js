@@ -2,19 +2,15 @@ const express = require('express');
 const router = express.Router();
 const controller = require('../controllers/categorieNew.controller');
 
-// GET /api/categorienew - Lấy tất cả danh mục
+// lấy tất cả danh mục
 router.get('/', controller.getAllCategories);
-
-// GET /api/categorienew/:id - Lấy danh mục theo ID
+// Lấy danh mục theo ID
 router.get('/:id', controller.getCategoryById);
-
-// POST /api/categorienew - Tạo danh mục mới
+// Tạo mới danh mục
 router.post('/', controller.createCategory);
-
-// PUT /api/categorienew/:id - Cập nhật danh mục
+// Cập nhật danh mục theo ID
 router.put('/:id', controller.updateCategory);
-
-// DELETE /api/categorienew/:id - Xóa danh mục
+// Xóa danh mục theo ID
 router.delete('/:id', controller.deleteCategory);
 
 module.exports = router;

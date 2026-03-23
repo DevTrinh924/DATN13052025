@@ -1,12 +1,12 @@
 const News = require("../models/Listnew");
 const fs = require("fs");
 const path = require("path");
-
+// Hàm để lấy URL hình ảnh từ tên file
 const getImageUrl = (req, filename) => {
   if (!filename) return null;
   return `${req.protocol}://${req.get('host')}/uploads/${filename}`;
 };
-
+// Lấy tất cả tin tức
 exports.getAllListnew = async (req, res) => {
   try {
     const news = await News.getAll();
@@ -20,7 +20,7 @@ exports.getAllListnew = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi hệ thống khi lấy danh sách tin tức" });
   }
 };
-
+// Lấy tin tức theo ID
 exports.getNewsById = async (req, res) => {
   try {
     const news = await News.getById(req.params.id);
@@ -40,7 +40,7 @@ exports.getNewsById = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
-
+// Tạo tin tức mới
 exports.createNews = async (req, res) => {
   try {
     if (!req.body.TieuDe || !req.body.MaDanMucTT) {
@@ -70,7 +70,7 @@ exports.createNews = async (req, res) => {
     res.status(400).json({ success: false, message: "Lỗi khi tạo tin tức mới" });
   }
 };
-
+// Cập nhật tin tức
 exports.updateNews = async (req, res) => {
   try {
     const { id } = req.params;
@@ -113,7 +113,7 @@ exports.updateNews = async (req, res) => {
     res.status(400).json({ success: false, message: "Lỗi khi cập nhật tin tức" });
   }
 };
-
+// Xóa tin tức
 exports.deleteNews = async (req, res) => {
   try {
     const news = await News.getById(req.params.id);
@@ -135,7 +135,7 @@ exports.deleteNews = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi khi xóa tin tức" });
   }
 };
-
+// Lấy tin tức theo danh mục
 exports.getNewsByCategory = async (req, res) => {
   try {
     const news = await News.getByCategory(req.params.categoryId);

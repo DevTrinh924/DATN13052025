@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUser } from "../../services/api/ClientApi";
 import { getCart, clearCart as apiClearCart } from "../../services/api/CartApi";
-import { createOrder } from "../../services/api/OrdersApi";
+import { createOrder} from "../../services/api/OrdersApi";
 import { applyPromotion } from "../../services/api/PromotionApi";
+
 import { formatPrice } from "../../utils/formatPrice";
+import { createVnpayPayment } from '../../services/api/PaymentApi.ts';
 import Swal from "sweetalert2";
 import "../../assets/styles/user/Thanhtoan.css";
 import type { CartItem } from '../../types/models.ts';
@@ -18,6 +20,8 @@ interface UserInfo {
 }
 
 const Thanhtoan = () => {
+// Thêm state mới
+const [isProcessingVnpay, setIsProcessingVnpay] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isBuyNow, setIsBuyNow] = useState(false);
   const [userInfo, setUserInfo] = useState<UserInfo>({
@@ -141,7 +145,6 @@ const Thanhtoan = () => {
       console.error("Lỗi khi xóa giỏ hàng:", error);
     }
   };
-
 const fetchData = async () => {
   try {
     const token = localStorage.getItem("token");
@@ -288,6 +291,17 @@ const fetchData = async () => {
     setIsSubmitting(true);
 
     try {
+        // Kiểm tra customerId
+      if (!userInfo.MaKhachHang) {
+        Swal.fire({
+          title: "Lỗi",
+          text: "Không tìm thấy thông tin khách hàng. Vui lòng đăng nhập lại.",
+          icon: "error",
+          confirmButtonText: "Đóng",
+        }).then(() => navigate("/dangnhap"));
+        setIsSubmitting(false);
+        return;
+      }
       const requiredFields = [
         { field: userInfo.HoTen, message: "Vui lòng nhập họ tên" },
         { field: userInfo.SoDienThoai, message: "Vui lòng nhập số điện thoại" },
@@ -412,11 +426,122 @@ const fetchData = async () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
-        <p>Đang tải thông tin...</p>
+// frontend/src/pages/user/Thanhtoan.tsx
+const handleVnpayPayment = async () => {
+  if (isSubmitting || isProcessingVnpay) return;
+  setIsProcessingVnpay(true);
+
+ 
+  try {
+    // Kiểm tra customerId
+    if (!userInfo.MaKhachHang) {
+      Swal.fire({
+        title: "Lỗi",
+        text: "Không tìm thấy thông tin khách hàng. Vui lòng đăng nhập lại.",
+        icon: "error",
+        confirmButtonText: "Đóng",
+      }).then(() => navigate("/dangnhap"));
+      setIsProcessingVnpay(false);
+      return;
+    }
+    // Validate thông tin
+    const requiredFields = [
+      { field: userInfo.HoTen, message: "Vui lòng nhập họ tên" },
+      { field: userInfo.SoDienThoai, message: "Vui lòng nhập số điện thoại" },
+      { field: shippingInfo.address, message: "Vui lòng nhập địa chỉ" },
+      { field: shippingInfo.city, message: "Vui lòng nhập thành phố" },
+      { field: shippingInfo.district, message: "Vui lòng nhập quận/huyện" },
+    ];
+
+    const missingField = requiredFields.find(f => !f.field);
+    if (missingField) {
+      Swal.fire({
+        title: "Thông báo",
+        text: missingField.message,
+        icon: "warning",
+        confirmButtonText: "Đóng",
+      });
+      setIsProcessingVnpay(false);
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      Swal.fire({
+        title: "Thông báo",
+        text: "Giỏ hàng của bạn đang trống",
+        icon: "warning",
+        confirmButtonText: "Đóng",
+      });
+      setIsProcessingVnpay(false);
+      return;
+    }
+
+    // Tạo đơn hàng trước khi thanh toán
+    const orderData = {
+      customerId: userInfo.MaKhachHang,
+      items: cartItems.map(item => ({
+        productId: item.MaSanPham,
+        quantity: item.SoLuong,
+        price: item.Gia,
+        size: item.Size,
+        Hinh: item.Hinh
+      })),
+      paymentMethod: "ViDienTu",
+      shippingAddress: `${shippingInfo.address}, ${shippingInfo.district}, ${shippingInfo.city}`,
+      totalAmount: total,
+      TenNguoiNhan: userInfo.HoTen,
+      SoDienThoaiNhan: userInfo.SoDienThoai,
+      MaKhuyenMai: appliedPromo ? promoCode : null
+    };
+
+    // Gọi API tạo đơn hàng
+    const orderResponse = await createOrder(orderData);
+
+    if (!orderResponse.success) {
+      throw new Error(orderResponse.message || "Tạo đơn hàng không thành công");
+    }
+
+    // Tạo thanh toán VNPAY
+    const vnpayResponse = await createVnpayPayment({
+      amount: total,
+      orderId: orderResponse.data.MaDonHang.toString(),
+      orderInfo: `Thanh toán đơn hàng ${orderResponse.data.MaDonHang}`,
+      bankCode: paymentMethod === 'bank' ? 'VNBANK' : undefined,
+      orderType: "billpayment"
+    });
+
+    if (vnpayResponse.success) {
+      // Xóa dữ liệu tạm sau khi đặt hàng thành công
+      localStorage.removeItem("checkoutItems");
+      localStorage.removeItem("buyNowItem");
+      
+      if (!isBuyNow) {
+        await clearCart();
+      }
+
+      // Chuyển hướng đến trang thanh toán VNPAY
+      window.location.href = vnpayResponse.paymentUrl;
+    } else {
+      throw new Error(vnpayResponse.message || "Tạo URL thanh toán không thành công");
+    }
+  } catch (error: any) {
+    console.error("Lỗi khi thanh toán VNPAY:", error);
+    Swal.fire({
+      title: "Lỗi",
+      text: error.message || "Đã xảy ra lỗi khi thanh toán",
+      icon: "error",
+      confirmButtonText: "Đóng",
+    });
+  } finally {
+    setIsProcessingVnpay(false);
+  }
+};
+
+if (loading) {
+  return (
+    <div className="loading-container">
+      <div className="loading-spinner"></div>
+      <p>Đang tải thông tin...</p>
       </div>
     );
   }
@@ -486,22 +611,22 @@ const fetchData = async () => {
             </div>
             <div className="form-row">
               <div className="form-group">
-                <label htmlFor="city">Thành phố *</label>
+                  <label htmlFor="city">Phường/Xã *</label>
                 <input
                   type="text"
                   id="city"
-                  placeholder="Nhập thành phố..."
+                     placeholder="Nhập phường/xã..."
                   value={shippingInfo.city}
                   onChange={(e) => setShippingInfo({ ...shippingInfo, city: e.target.value })}
                   required
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="district">Quận/Huyện *</label>
+                 <label htmlFor="district">Thành phố * </label>
                 <input
                   type="text"
                   id="district"
-                  placeholder="Nhập Quận/Huyện..."
+                  placeholder="Nhập thành phố..."
                   value={shippingInfo.district}
                   onChange={(e) => setShippingInfo({ ...shippingInfo, district: e.target.value })}
                   required
@@ -561,7 +686,7 @@ const fetchData = async () => {
                 />
                 <label htmlFor="ewallet">
                   <i className="fas fa-wallet payment-icon" />
-                  <span>Ví điện tử (Momo, ZaloPay)</span>
+                  <span>Ví điện tử ZaloPay</span>
                 </label>
               </div>
             </div>
@@ -673,21 +798,21 @@ const fetchData = async () => {
                 <span className="total-value">{formatPrice(total)}</span>
               </div>
             </div>
-            <button
-              className="complete-order"
-              onClick={handleCheckout}
-              disabled={cartItems.length === 0 || isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <i className="fas fa-spinner fa-spin" /> Đang xử lý...
-                </>
-              ) : (
-                <>
-                  <i className="fas fa-lock" /> Hoàn tất đơn hàng
-                </>
-              )}
-            </button>
+           <button
+                  className="complete-order"
+                  onClick={paymentMethod === 'ewallet' ? handleVnpayPayment : handleCheckout}
+                  disabled={cartItems.length === 0 || isSubmitting || isProcessingVnpay}
+                >
+                  {isSubmitting || isProcessingVnpay ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin" /> Đang xử lý...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-lock" /> Hoàn tất đơn hàng
+                    </>
+                  )}
+                </button>
             <div className="secure-checkout">
               <i className="fas fa-shield-alt" />
               <span>Giao dịch an toàn - Bảo mật thông tin</span>

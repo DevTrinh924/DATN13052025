@@ -26,7 +26,6 @@ exports.getAllOrders = async (req, res) => {
     });
   }
 };
-
 // Lấy chi tiết đơn hàng
 exports.getOrderById = async (req, res) => {
   try {
@@ -59,7 +58,6 @@ exports.getOrderById = async (req, res) => {
     });
   }
 };
-
 // Cập nhật trạng thái đơn hàng
 exports.updateOrderStatus = async (req, res) => {
   try {
@@ -87,7 +85,6 @@ exports.updateOrderStatus = async (req, res) => {
     });
   }
 };
-
 // Lấy thống kê đơn hàng
 exports.getOrderStatistics = async (req, res) => {
   try {
@@ -105,7 +102,7 @@ exports.getOrderStatistics = async (req, res) => {
     });
   }
 };
-//Thêm controller xóa đơn hàng// Trong Order.controller.js
+// Xóa đơn hàng
 exports.deleteOrder = async (req, res) => {
   try {
     const order = await Order.getById(req.params.id);
@@ -137,7 +134,7 @@ exports.deleteOrder = async (req, res) => {
     });
   }
 };
-// Create new order
+// Tạo đơn hàng mới
 exports.createOrder = async (req, res) => {
   try {
     const { 

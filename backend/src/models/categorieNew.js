@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class CategoryNews {
+  // Lấy tất cả danh mục tin tức
   static async getAll() {
     const [rows] = await db.query(`
       SELECT 
@@ -11,7 +12,7 @@ class CategoryNews {
     `);
     return rows;
   }
-
+  // Lấy danh mục tin tức theo ID
   static async getById(id) {
     const [rows] = await db.query(`
       SELECT 
@@ -22,7 +23,7 @@ class CategoryNews {
     `, [id]);
     return rows[0];
   }
-
+// Tạo mới danh mục tin tức
   static async create(TenDanMucTT) {
     const [result] = await db.query(
       'INSERT INTO danhmuctintuc (TenDanMucTT) VALUES (?)',
@@ -30,7 +31,7 @@ class CategoryNews {
     );
     return { MaDanMucTT: result.insertId, TenDanMucTT };
   }
-
+// Cập nhật danh mục tin tức
   static async update(id, TenDanMucTT) {
     await db.query(
       'UPDATE danhmuctintuc SET TenDanMucTT = ? WHERE MaDanMucTT = ?',
@@ -38,7 +39,7 @@ class CategoryNews {
     );
     return { MaDanMucTT: id, TenDanMucTT };
   }
-
+// Xóa danh mục tin tức
   static async delete(id) {
     await db.query('DELETE FROM danhmuctintuc WHERE MaDanMucTT = ?', [id]);
   }

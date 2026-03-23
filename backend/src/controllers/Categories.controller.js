@@ -1,12 +1,13 @@
 const Category = require("../models/Categories");
 const path = require("path");
-const fs = require("fs");
 
+const fs = require("fs");
+// Hàm để lấy đường dẫn đầy đủ của hình ảnh
 const getImageUrl = (req, filename) => {
   if (!filename) return null;
   return `${req.protocol}://${req.get("host")}/uploads/${filename}`;
 };
-
+// Lấy danh sách tất cả danh mục
 exports.getAllCategories = async (req, res) => {
   try {
     const categories = await Category.getAll();
@@ -21,7 +22,7 @@ exports.getAllCategories = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
-
+// Lấy thông tin danh mục theo ID
 exports.getCategoryById = async (req, res) => {
   try {
     const category = await Category.getById(req.params.id);
@@ -38,7 +39,7 @@ exports.getCategoryById = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
-
+// Tạo danh mục mới
 exports.createCategory = async (req, res) => {
   try {
     const { TenDanMuc } = req.body;
@@ -61,7 +62,7 @@ exports.createCategory = async (req, res) => {
     res.status(500).json({ success: false, message: "Error creating category", error: error.message });
   }
 };
-
+// Cập nhật thông tin danh mục
 exports.updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
@@ -94,7 +95,7 @@ exports.updateCategory = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
-
+// Xóa danh mục
 exports.deleteCategory = async (req, res) => {
   try {
     const { id } = req.params;

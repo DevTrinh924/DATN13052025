@@ -1,6 +1,7 @@
 const Cart = require("../models/Cart");
 const db = require("../config/db"); // Thêm dòng này
 
+//lấy giỏ hàng của người dùng
 exports.getCart = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;
@@ -17,6 +18,7 @@ exports.getCart = async (req, res) => {
     });
   }
 };
+// Thêm sản phẩm vào giỏ hàng
 exports.addToCart = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;
@@ -45,6 +47,7 @@ exports.addToCart = async (req, res) => {
     });
   }
 };
+// Cập nhật số lượng sản phẩm trong giỏ hàng
 exports.updateCartItem = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;
@@ -73,6 +76,7 @@ exports.updateCartItem = async (req, res) => {
     });
   }
 };
+// Xóa sản phẩm khỏi giỏ hàng
 exports.removeFromCart = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;
@@ -93,6 +97,7 @@ exports.removeFromCart = async (req, res) => {
     });
   }
 };
+// Xóa toàn bộ giỏ hàng
 exports.clearCart = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;
@@ -108,6 +113,7 @@ exports.clearCart = async (req, res) => {
     });
   }
 };
+// Lấy số lượng sản phẩm trong giỏ hàng
 exports.getCartCount = async (req, res) => {
   try {
     const userId = req.user.MaKhachHang;

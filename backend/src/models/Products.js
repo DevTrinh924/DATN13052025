@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 class Product {
+  // Lấy tất cả sản phẩm
   static async getAll() {
     const [rows] = await db.query(`
       SELECT sp.*, dm.TenDanMuc 
@@ -9,7 +10,7 @@ class Product {
     `);
     return rows;
   }
-
+  // Lấy sản phẩm theo ID
   static async getById(id) {
     const [rows] = await db.query(`
       SELECT sp.*, dm.TenDanMuc 
@@ -19,7 +20,7 @@ class Product {
     `, [id]);
     return rows[0];
   }
-
+  // Tạo mới sản phẩm
 static async create(productData) {
   const { 
     TenSanPham, 
@@ -43,7 +44,7 @@ static async create(productData) {
   
   return result.insertId;
 }
-
+  // Cập nhật sản phẩm
 static async update(id, productData) {
   const { 
     TenSanPham, 
@@ -88,12 +89,12 @@ static async update(id, productData) {
   
   return this.getById(id);
 }
-
+  // Xóa sản phẩm
   static async delete(id) {
     await db.query('DELETE FROM sanpham WHERE MaSanPham = ?', [id]);
     return true;
   }
-
+  // Tìm kiếm sản phẩm
   static async getByCategory(categoryId) {
     const [rows] = await db.query(
       'SELECT * FROM sanpham WHERE MaDanMuc = ?',

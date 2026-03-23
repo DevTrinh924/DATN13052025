@@ -1,18 +1,22 @@
 import axios from 'axios';
-
+// Địa chỉ API cho khuyến mãi
 const PROMOTION_API_URL = 'http://localhost:3000/api/promotions';
+// Định nghĩa kiểu dữ liệu cho khuyến mãi
 import type {PromotionResult} from '../../types/models';
-
+// Áp dụng mã khuyến mãi
 export const applyPromotion = async (promoCode: string, subtotal: number): Promise<PromotionResult> => {
   try {
+    const token = localStorage.getItem('token');
+    const headers = token ? {
+      'Authorization': `Bearer ${token}`
+    } : {};
+    
     const response = await axios.post(`${PROMOTION_API_URL}/apply`, {
       promoCode,
       subtotal
     }, {
       withCredentials: true,
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
-      }
+      headers
     });
     return response.data;
   } catch (error) {
@@ -22,20 +26,20 @@ export const applyPromotion = async (promoCode: string, subtotal: number): Promi
     throw new Error('Áp dụng mã giảm giá thất bại');
   }
 };
-
+// Lấy danh sách khuyến mãi
 export const getPromotions = async (filters = {}): Promise<any[]> => {
   try {
     const token = localStorage.getItem('token');
-    if (!token) {
-      throw new Error('Chưa đăng nhập');
-    }
+    const headers = token ? {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    } : {
+      'Content-Type': 'application/json'
+    };
 
     const response = await axios.get(PROMOTION_API_URL, {
       params: filters,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
+      headers
     });
     
     return response.data.data || response.data || [];
@@ -44,7 +48,7 @@ export const getPromotions = async (filters = {}): Promise<any[]> => {
     throw error;
   }
 };
-
+// Lấy chi tiết khuyến mãi theo ID
 export const createPromotion = async (formData: FormData): Promise<any> => {
   try {
     const token = localStorage.getItem('token');
@@ -65,8 +69,7 @@ export const createPromotion = async (formData: FormData): Promise<any> => {
     throw error;
   }
 };
-
-
+// Cập nhật khuyến mãi
 export const updatePromotion = async (id: number, formData: FormData): Promise<any> => {
   try {
     const token = localStorage.getItem('token');
@@ -93,8 +96,7 @@ export const updatePromotion = async (id: number, formData: FormData): Promise<a
     throw error;
   }
 };
-
-
+// Xóa khuyến mãi
 export const deletePromotion = async (id: number): Promise<void> => {
   try {
     const token = localStorage.getItem('token');

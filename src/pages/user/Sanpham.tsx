@@ -78,6 +78,91 @@ const Sanpham = () => {
     maxPrice: 50000000,
     gender: "all", // Thêm bộ lọc giới tính
   });
+  const [ratings, setRatings] = useState<{[key: number]: number}>({});
+  // Hàm lấy rating từ API
+  const fetchRatings = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/comment');
+      const comments = await response.json();
+      
+      const ratingMap: {[key: number]:{total:number ;count:number}} = {};
+
+      
+      comments.forEach((comment: any) => {
+        if (comment.TrangThai === 'da_duyet' && comment.MaSanPham) {
+          if (!ratingMap[comment.MaSanPham]) {
+            ratingMap[comment.MaSanPham] = { total: 0, count: 0 };
+          }
+          ratingMap[comment.MaSanPham].total += comment.SoSao;
+          ratingMap[comment.MaSanPham].count += 1;
+        }
+      });
+      
+      // Tính điểm trung bình
+      const averagedRatings: {[key: number]: number} = {};
+      Object.keys(ratingMap).forEach(key => {
+        const productId = parseInt(key);
+        averagedRatings[productId] = ratingMap[productId].total / ratingMap[productId].count;
+      });
+      
+      setRatings(averagedRatings);
+    } catch (error) {
+      console.error("Lỗi khi lấy đánh giá:", error);
+    }
+  };
+
+  // Hàm hiển thị sao đánh giá
+  const renderRatingStars = (productId: number) => {
+    const rating = ratings[productId] || 0;
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+
+    return (
+      <>
+        {[...Array(fullStars)].map((_, i) => (
+          <svg
+            key={i}
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star-fill"
+            viewBox="0 0 16 16"
+          >
+            <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+          </svg>
+        ))}
+        {hasHalfStar && (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star-half"
+            viewBox="0 0 16 16"
+          >
+            <path d="M5.354 5.119 7.538.792A.516.516 0 0 1 8 .5c.183 0 .366.097.465.292l2.184 4.327 4.898.696A.537.537 0 0 1 16 6.32a.548.548 0 0 1-.17.445l-3.523 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256a.52.52 0 0 1-.146.05c-.342.06-.668-.254-.6-.642l.83-4.73L.173 6.765a.55.55 0 0 1-.172-.403.58.58 0 0 1 .085-.302.513.513 0 0 1 .37-.245l4.898-.696zM8 12.027a.5.5 0 0 1 .232.056l3.686 1.894-.694-3.957a.565.565 0 0 1 .162-.505l2.907-2.77-4.052-.576a.525.525 0 0 1-.393-.288L8.001 2.223 8 2.226v9.8z" />
+          </svg>
+        )}
+        {[...Array(5 - fullStars - (hasHalfStar ? 1 : 0))].map((_, i) => (
+          <svg
+            key={i + fullStars + 1}
+            xmlns="http://www.w3.org/2000/svg"
+            width={16}
+            height={16}
+            fill="#ffc107"
+            className="bi bi-star"
+            viewBox="0 0 16 16"
+          >
+            <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.565.565 0 0 0-.163-.505L1.71 6.745l4.052-.576a.525.525 0 0 0 .393-.288L8 2.223l1.847 3.658a.525.525 0 0 0 .393.288l4.052.575-2.906 2.77a.565.565 0 0 0-.163.506l.694 3.957-3.686-1.894a.503.503 0 0 0-.461 0z" />
+          </svg>
+        ))}
+      </>
+    );
+  };
+
+
+
   // Hàm kiểm tra sản phẩm đã được yêu thích bởi người dùng hiện tại chưa
   const isFavorite = (productId: number) => {
     const userString = localStorage.getItem("user");
@@ -250,7 +335,8 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
           ...new Set(productsData.map((product) => product.ChatLieu)),
         ];
         setMaterials(uniqueMaterials);
-
+            // Lấy đánh giá sản phẩm
+           await fetchRatings();
       } catch (err) {
         console.error("Lỗi khi lấy dữ liệu:", err);
         setError("Không thể tải dữ liệu sản phẩm. Vui lòng thử lại sau.");
@@ -673,21 +759,10 @@ const addToCartHandler = async (productId: number, size: string ="", quantity: n
                         </div>
                         <div className="product-meta">
                           <span className="product-rating">
-                            {[...Array(5)].map((_, i) => (
-                              <svg
-                                key={i}
-                                xmlns="http://www.w3.org/2000/svg"
-                                width={16}
-                                height={16}
-                                fill="currentColor"
-                                className="bi bi-star-fill"
-                                viewBox="0 0 16 16"
-                              >
-                                <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
-                              </svg>
-                            ))}
+                               <span className="product-rating">
+                                {renderRatingStars(product.MaSanPham)}
+                              </span>
                           </span>
-                          <span>Đã bán: {Math.floor(Math.random() * 100)}</span>
                         </div>
                       </div>
                     </Link>

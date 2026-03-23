@@ -637,7 +637,11 @@ const getReviewStatusClass = (status: string) => {
                 src={formData.avatarPreview}
                 alt="Avatar"
                 className="profile-avatar"
-                onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150'; }}
+               onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = "https://images.unsplash.com/photo-1605100804763-247f67b3557e";
+                target.onerror = null;
+              }}
               />
               <h3 className="profile-name">{user.HoTen}</h3>
               <p className="profile-email">{user.Email}</p>

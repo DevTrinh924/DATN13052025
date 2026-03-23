@@ -2,6 +2,7 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
+// Tạo kết nối đến database MySQL
 const db = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
@@ -10,17 +11,20 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  port: process.env.DB_PORT || 3306
+  port: process.env.DB_PORT || 3306,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0
 });
+
 // Kiểm tra kết nối database
 const testConnection = async () => {
   try {
     const connection = await db.getConnection();
-    console.log('Kết nối database thành công!');
+    console.log('✅ Kết nối database thành công!');
     connection.release();
   } catch (error) {
-    console.error('Lỗi kết nối database:', error.message);
-    process.exit(1); // Thoát ứng dụng nếu không kết nối được
+    console.error('❌ Lỗi kết nối database:', error.message);
+    process.exit(1);
   }
 };
 

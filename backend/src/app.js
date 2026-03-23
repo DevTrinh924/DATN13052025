@@ -12,18 +12,16 @@ const PromotionRoutes = require("./routes/Promotion.routes");
 const Comment = require("./routes/Comment.routes");
 const Cart = require("./routes/Cart.routes");
 const Yeuthich = require("./routes/Yeuthich.routes");
+// Thêm sau các import khác
+const paymentRoutes = require('./routes/Payment.routes');
 
 require("dotenv").config();
-
 const app = express();
-
-// Middleware
-// Cấu hình CORS chi tiết
 app.use(
   cors({
-    origin: "http://localhost:5173", // Địa chỉ frontend của bạn
+    origin: "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "payment"],
     credentials: true,
   })
 );
@@ -45,6 +43,9 @@ app.use("/api/promotions", PromotionRoutes);
 app.use("/api/comment", Comment);
 app.use("/api/cart", Cart);
 app.use("/api/yeuthich", Yeuthich);
+// Thêm sau các app.use() khác
+app.use('/api/payment', paymentRoutes);
+
 
 // Error handling
 app.use((err, req, res, next) => {

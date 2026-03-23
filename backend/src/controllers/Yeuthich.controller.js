@@ -1,7 +1,7 @@
 // backend/controllers/Yeuthich.controller.js
 const db = require('../config/db'); // Thêm dòng này
 const Yeuthich = require("../models/Yeuthich");
-
+// Lấy tất cả sản phẩm yêu thích của người dùng
 exports.getAllFavorites = async (req, res) => {
   try {
     const favorites = await Yeuthich.getAll();
@@ -11,7 +11,7 @@ exports.getAllFavorites = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Lấy sản phẩm yêu thích theo ID
 exports.getFavoriteById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -32,7 +32,7 @@ exports.getFavoriteById = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Thêm sản phẩm vào danh sách yêu thích
 exports.addFavorite = async (req, res) => {
   try {
     const { MaKhachHang, MaSanPham } = req.body;
@@ -43,7 +43,7 @@ exports.addFavorite = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Cập nhật sản phẩm yêu thích
 exports.deleteFavorite = async (req, res) => {
   try {
     const { MaSanPham } = req.params;
@@ -69,7 +69,7 @@ exports.deleteFavorite = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
+// Thêm sản phẩm vào danh sách yêu thích
 exports.addToWishlist = async (req, res) => {
   try {
     const { MaKhachHang, MaSanPham } = req.body;
@@ -87,15 +87,13 @@ exports.addToWishlist = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-// Thêm hàm controller này
-// Thay đổi hàm getPopularFavorites
-exports.getPopularFavorites = async (req, res) => {
+// Lấy tất cả sản phẩm yêu thích công khai (không cần xác thực)
+exports.getAllFavoritesPublic = async (req, res) => {
   try {
-    // Thêm logic phân quyền nếu cần
-    const popularFavorites = await Yeuthich.getPopularFavorites();
-    res.status(200).json(popularFavorites);
+    const favorites = await Yeuthich.getAll();
+    res.status(200).json({ data: favorites });
   } catch (error) {
-    console.error("Error getting popular favorites:", error);
+    console.error("Error getting all favorites:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 };

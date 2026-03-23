@@ -13,14 +13,11 @@ export default function Tintuc() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredNews, setFeaturedNews] = useState<News | null>(null);
   const [popularNews, setPopularNews] = useState<News[]>([]);
-
-
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const newsPerPage = 4;
-
-  useEffect(() => {
-    const fetchData = async () => {
+  
+  const fetchData = async () => {
       try {
         setLoading(true);
         const [newsData, categoriesData] = await Promise.all([
@@ -53,6 +50,7 @@ export default function Tintuc() {
       }
     };
 
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -107,17 +105,6 @@ export default function Tintuc() {
                 </div>
                 <div className="featured-content">
                   <h2>{featuredNews.TieuDe}</h2>
-                  <div className="article-meta">
-                    <span>
-                      <i className="far fa-calendar-alt" /> {new Date(featuredNews.NgayDang ?? '').toLocaleDateString()}
-                    </span>
-                    <span>
-                      <i className="far fa-user" /> Admin
-                    </span>
-                    <span>
-                      <i className="far fa-eye" /> 1.2K lượt xem
-                    </span>
-                  </div>
                   <p className="featured-excerpt">
                     {featuredNews.MoTaNgan}
                   </p>
@@ -132,7 +119,6 @@ export default function Tintuc() {
             <div className="news-grid">
               {currentNews.map((item) => (
                 <article key={item.MaTinTuc} className="news-card">
-                  <Link to={`/tintuc/${item.MaTinTuc}`}>
                     <div className="news-image">
                       <img
                         src={item.Hinh || 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a'}
@@ -140,22 +126,11 @@ export default function Tintuc() {
                       />
                       <span className="news-category">{item.TenDanMucTT || 'Tin tức'}</span>
                     </div>
-                  </Link>
                   <div className="news-content">
-                    <Link style={{ textDecoration: 'none' }} to={`/tintuc/${item.MaTinTuc}`}>
                       <h3>{item.TieuDe}</h3>
-                      <div className="news-meta">
-                        <span>
-                          <i className="far fa-calendar-alt" /> {new Date(item.NgayDang ?? '').toLocaleDateString()}
-                        </span>
-                        <span>
-                          <i className="far fa-comments" /> 24
-                        </span>
-                      </div>
                       <p className="news-excerpt">
                         {item.MoTaNgan}
                       </p>
-                    </Link>
                     <Link to={`/tin-tuc/${item.MaTinTuc}`} style={{ textDecoration: "none" }} className="read-more">
                       Đọc tiếp
                     </Link>
@@ -239,11 +214,11 @@ export default function Tintuc() {
                 </li>
                 {categories.map(category => (
                   <li key={category.MaDanMucTT} className="category-item">
-                    <Link to={`/tin-tuc/${category.MaDanMucTT}`} style={{ textDecoration: "none" }}>
+                    <a href={`/tintuc`} style={{ textDecoration: "none" }}>
                       {category.TenDanMucTT} <span className="count">
                         {news.filter(n => n.MaDanMucTT === category.MaDanMucTT).length}
                       </span>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -263,9 +238,6 @@ export default function Tintuc() {
                     <h4>
                       <Link to={`/tin-tuc/${item.MaTinTuc}`} style={{ textDecoration: "none" }}>{item.TieuDe}</Link>
                     </h4>
-                    <div className="popular-date">
-                      <i className="far fa-calendar-alt" /> {new Date(item.NgayDang ?? '').toLocaleDateString()}
-                    </div>
                   </div>
                 </div>
               ))}
@@ -275,14 +247,15 @@ export default function Tintuc() {
             <div className="sidebar-widget">
               <h3 className="widget-title">Thẻ tags</h3>
               <div className="tag-cloud">
-                <Link to="#" className="tag-item">Kim cương</Link>
-                <Link to="#" className="tag-item">Vàng 18K</Link>
-                <Link to="#" className="tag-item">Đá quý</Link>
-                <Link to="#" className="tag-item">Nhẫn cưới</Link>
-                <Link to="#" className="tag-item">Bảo quản</Link>
-                <Link to="#" className="tag-item">Xu hướng</Link>
-                <Link to="#" className="tag-item">Phong thủy</Link>
-                <Link to="#" className="tag-item">Trang sức nam</Link>
+               
+                <a href='/tintuc' className="tag-item">Kim cương</a>
+                <a href='/tintuc' className="tag-item">Vàng 18K</a>
+                <a href='/tintuc'  className="tag-item">Đá quý</a>
+                <a href='/tintuc'  className="tag-item">Nhẫn cưới</a>
+                <a href='/tintuc'  className="tag-item">Bảo quản</a>
+                <a href='/tintuc' className="tag-item">Xu hướng</a>
+                <a href='/tintuc'  className="tag-item">Phong thủy</a>
+                <a href='/tintuc'  className="tag-item">Trang sức nam</a>
               </div>
             </div>
           </aside>
