@@ -43,7 +43,6 @@ app.use("/api/promotions", PromotionRoutes);
 app.use("/api/comment", Comment);
 app.use("/api/cart", Cart);
 app.use("/api/yeuthich", Yeuthich);
-// Thêm sau các app.use() khác
 app.use('/api/payment', paymentRoutes);
 
 
